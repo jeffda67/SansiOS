@@ -35,6 +35,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Restore script permissions
+        run: |
+          # API pushes don't preserve the executable bit, so restore it on
+          # every script before anything tries to run one.
+          find . -name '*.sh' -exec chmod +x {} +
+
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode.app
 
