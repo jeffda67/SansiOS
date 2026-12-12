@@ -1,0 +1,61 @@
+name: Build QuestFly unsigned IPA
+
+on:
+  push:
+    branches: [quest-fly-ipa]
+    paths:
+      - 'quest-fly-ipa/**'
+      - '.github/workflows/build-questfly-ipa.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: FlyMath unit tests
+        working-directory: quest-fly-ipa
+        run: |
+          swiftc QuestFly/FlyMath.swift Tests/main.swift -o /tmp/flymath-tests
+          /tmp/flymath-tests
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: quest-fly-ipa
+        run: xcodegen generate
+
+      - name: Build unsigned app
+        working-directory: quest-fly-ipa
+        run: |
+          xcodebuild \
+            -project QuestFly.xcodeproj \
+            -scheme QuestFly \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        working-directory: quest-fly-ipa
+        run: |
+          APP=$(find build -name 'QuestFly.app' -type d | head -1)
+          echo "App: $APP"
+          test -n "$APP"
+          ls -la "$APP"
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -r QuestFly.ipa Payload
+          unzip -l QuestFly.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuestFly-ipa
+          path: quest-fly-ipa/QuestFly.ipa
+          if-no-files-found: error
