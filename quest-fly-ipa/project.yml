@@ -1,0 +1,27 @@
+name: QuestFly
+options:
+  bundleIdPrefix: com.sans
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  QuestFly:
+    type: application
+    platform: iOS
+    sources:
+      - QuestFly
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sans.questfly
+        PRODUCT_NAME: QuestFly
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Quest Fly
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "Quest Fly connects to your Quest headset over your local WiFi to send fly controls."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchStoryboardName: ""
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
