@@ -1,0 +1,51 @@
+name: Build SansMem
+
+on:
+  push:
+    branches: [sansmem-ios]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: sansmem
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select latest Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          echo "iPhoneOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          python3 --version
+
+      - name: Build dylib + deb
+        run: |
+          chmod +x build.sh
+          ./build.sh
+
+      - name: Verify Mach-O architectures and deb contents
+        run: |
+          set -euo pipefail
+          xcrun lipo -info dist/SansMem.dylib
+          xcrun lipo -info dist/SansMem.dylib | grep -q "arm64"
+          xcrun lipo -info dist/SansMem.dylib | grep -q "arm64e"
+          file dist/SansMem.dylib
+          ls -lh dist/
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SansMem-${{ github.sha }}
+          path: |
+            sansmem/dist/SansMem.deb
+            sansmem/dist/SansMem.dylib
+          if-no-files-found: error
+          retention-days: 30
