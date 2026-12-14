@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build SansMem.dylib (arm64 + arm64e, iOS 27.0+) and SansMem.deb.
+# Build SansMem.dylib (arm64 + arm64e, iOS 26.0+, runs on iOS 27) and SansMem.deb.
 # Runs on macOS with Xcode (locally or GitHub Actions macos runner).
 # No Theos, no brew installs: xcrun clang + python3 only.
 set -euo pipefail
@@ -7,17 +7,17 @@ cd "$(dirname "$0")"
 
 VERSION="${SANSMEM_VERSION:-0.1.0}"
 export SANSMEM_VERSION="$VERSION"
-DEPLOY_TARGET="27.0"
+DEPLOY_TARGET="26.0"
 
 SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
 echo "iPhoneOS SDK: $SDK_VERSION ($SDK_PATH)"
 xcodebuild -version || true
 
-# Deployment target 27.0 needs an SDK that knows iOS 27. Fail loudly instead
-# of silently producing a dylib with the wrong minimum version.
+# GitHub macos-26 runners ship the iPhoneOS 26.5 SDK (no iOS 27 SDK yet),
+# so the minimum OS is 26.0; the dylib still loads and runs on iOS 27.
 SDK_MAJOR="${SDK_VERSION%%.*}"
-if [ "$SDK_MAJOR" -lt 27 ]; then
+if [ "$SDK_MAJOR" -lt 26 ]; then
   echo "error: iPhoneOS SDK $SDK_VERSION is too old for deployment target $DEPLOY_TARGET." >&2
   echo "Use a newer Xcode / macOS runner image (macos-26 or later)." >&2
   exit 1
