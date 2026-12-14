@@ -7,17 +7,17 @@ cd "$(dirname "$0")"
 
 VERSION="${SANSMEM_VERSION:-0.1.0}"
 export SANSMEM_VERSION="$VERSION"
-DEPLOY_TARGET="26.0"
+DEPLOY_TARGET="16.0"
 
 SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
 echo "iPhoneOS SDK: $SDK_VERSION ($SDK_PATH)"
 xcodebuild -version || true
 
-# GitHub macos-26 runners ship the iPhoneOS 26.5 SDK (no iOS 27 SDK yet),
-# so the minimum OS is 26.0; the dylib still loads and runs on iOS 27.
+# No iOS 27 SDK on GitHub runners yet and no iOS 26+ APIs are used, so
+# minimum OS is 16.0; the dylib loads and runs on iOS 27.
 SDK_MAJOR="${SDK_VERSION%%.*}"
-if [ "$SDK_MAJOR" -lt 26 ]; then
+if [ "$SDK_MAJOR" -lt 16 ]; then
   echo "error: iPhoneOS SDK $SDK_VERSION is too old for deployment target $DEPLOY_TARGET." >&2
   echo "Use a newer Xcode / macOS runner image (macos-26 or later)." >&2
   exit 1
