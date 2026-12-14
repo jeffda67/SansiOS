@@ -38,6 +38,7 @@ for ARCH in arm64 arm64e; do
     -install_name "@rpath/SansMem.dylib" \
     -framework Foundation \
     -framework UIKit \
+    -framework CoreGraphics \
     -o "build/SansMem-$ARCH.dylib" \
     src/SansMem.m
 done
